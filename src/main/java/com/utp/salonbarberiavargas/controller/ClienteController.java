@@ -1,11 +1,14 @@
 package com.utp.salonbarberiavargas.controller;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
 import com.utp.salonbarberiavargas.model.Cliente;
 import com.utp.salonbarberiavargas.service.ClienteService;
 
@@ -35,6 +38,7 @@ public class ClienteController {
         return "redirect:/clientes";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/clientes/eliminar")
     public String eliminarCliente(@RequestParam("id") Integer id) {
         clienteService.eliminar(id);

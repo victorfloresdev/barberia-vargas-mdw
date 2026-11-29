@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8">
@@ -49,10 +50,9 @@
                                         Editar
                                     </button>
 
-
-                                    <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
-                                        data-bs-target="#modalEliminarCliente" th:data-id="${cliente.id}">
-                                        <!-- CAMBIO AQUI -->
+                                    <button sec:authorize="hasRole('ADMIN')" class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal" data-bs-target="#modalEliminarCliente"
+                                        th:data-id="${cliente.id}">
                                         Eliminar
                                     </button>
                                 </td>
@@ -135,8 +135,8 @@
         </div>
     </div>
 
-    <div class="modal fade" id="modalEliminarCliente" tabindex="-1" aria-labelledby="modalEliminarLabel"
-        aria-hidden="true">
+    <div sec:authorize="hasRole('ADMIN')" class="modal fade" id="modalEliminarCliente" tabindex="-1"
+        aria-labelledby="modalEliminarLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header bg-danger text-white">
