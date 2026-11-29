@@ -13,6 +13,10 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import com.utp.salonbarberiavargas.security.JwtAuthenticationFilter;
+import com.utp.salonbarberiavargas.security.JwtService;
+import com.utp.salonbarberiavargas.service.UsuarioDetailsService;
 
 @Configuration
 @EnableWebSecurity
@@ -32,7 +36,10 @@ public class SecurityConfig {
     // CADENA 1: API REST (/api/**) Sin estado (JWT)
     @Bean
     @Order(1)
-    public SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain apiFilterChain(
+            HttpSecurity http,
+            JwtService jwtService,
+            UsuarioDetailsService usuarioDetailsService) throws Exception {
         http
             .securityMatcher("/api/**")
             .csrf(csrf -> csrf.disable())
@@ -45,6 +52,10 @@ public class SecurityConfig {
                     .hasAnyRole("ADMIN", "BARBERO")
                 .anyRequest().authenticated()
             );
+
+        http.addFilterBefore(
+                new JwtAuthenticationFilter(jwtService, usuarioDetailsService),
+                UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

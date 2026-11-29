@@ -1,6 +1,7 @@
 package com.utp.salonbarberiavargas.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -31,6 +32,7 @@ public class ServicioController {
         return "servicios/servicios";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping({ "/servicios/guardar", "/servicios/agregar" })
     public String guardarServicio(@Valid @ModelAttribute("nuevoServicio") Servicio nuevoServicio,
             BindingResult result,
@@ -48,6 +50,7 @@ public class ServicioController {
         return "redirect:/servicios";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/servicios/editar")
     public String editarServicio(@Valid @ModelAttribute("nuevoServicio") Servicio servicioEditado,
             BindingResult result,
@@ -70,6 +73,7 @@ public class ServicioController {
         return "redirect:/servicios";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/servicios/eliminar/{id}")
     public String eliminarServicio(@PathVariable("id") Integer id, RedirectAttributes redirectAttributes) {
         if (id != null && servicioService.buscarPorId(id) != null) {
@@ -86,15 +90,11 @@ public class ServicioController {
         return "redirect:/servicios";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/servicios/eliminar")
     public String eliminarServicioPost(@RequestParam("idServicio") Integer idServicio,
             RedirectAttributes redirectAttributes) {
         return eliminarServicio(idServicio, redirectAttributes);
-    }
-
-    @GetMapping("/servicios/eliminar/{id}")
-    public String eliminarServicioGet(@PathVariable("id") Integer id, RedirectAttributes redirectAttributes) {
-        return eliminarServicio(id, redirectAttributes);
     }
 
     @PostMapping("/servicios/reservar")
