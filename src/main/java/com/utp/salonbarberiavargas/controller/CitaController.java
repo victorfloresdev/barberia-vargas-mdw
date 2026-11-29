@@ -7,32 +7,38 @@ import java.time.temporal.WeekFields;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.utp.salonbarberiavargas.model.Cita;
 import com.utp.salonbarberiavargas.model.Cliente;
 import com.utp.salonbarberiavargas.model.Servicio;
-import com.utp.salonbarberiavargas.repository.ClienteRepository;
-import com.utp.salonbarberiavargas.repository.ServicioRepository;
 import com.utp.salonbarberiavargas.service.CitaService;
+import com.utp.salonbarberiavargas.service.ClienteService;
+import com.utp.salonbarberiavargas.service.ServicioService;
+
+import jakarta.validation.Valid;
 
 @Controller
+@RequestMapping("/citas")
 public class CitaController {
 
     @Autowired
     private CitaService citaService;
 
     @Autowired
-    private ClienteRepository clienteRepository;
+    private ClienteService clienteService;
 
     @Autowired
-    private ServicioRepository servicioRepository;
+    private ServicioService servicioService;
 
     private String obtenerNombreMes(int mes) {
         String[] meses = {
@@ -64,11 +70,11 @@ public class CitaController {
             .orElse(null);
     }
 
-    @GetMapping("/citas")
+    @GetMapping({"", "/"})
     public String mostrarCitas(@RequestParam(name = "offset", defaultValue = "0") int offset, Model model) {
         List<Cita> listaCitas = citaService.listar();
-        List<Cliente> listaClientes = clienteRepository.findAll();
-        List<Servicio> listaServicios = servicioRepository.findAll();
+        List<Cliente> listaClientes = clienteService.listar();
+        List<Servicio> listaServicios = servicioService.listar();
 
         model.addAttribute("listaCitas", listaCitas);
         model.addAttribute("listaClientes", listaClientes);
@@ -141,20 +147,40 @@ public class CitaController {
         return "citas/citas";
     }
 
-    @PostMapping("/citas/agregar")
-    public String agregarCita(@ModelAttribute Cita nuevaCita,
+    @PostMapping({"/guardar", "/agregar"})
+    public String agregarCita(@Valid @ModelAttribute Cita nuevaCita,
+                              BindingResult bindingResult,
                               @RequestParam(name = "idCliente", required = false) Integer idCliente,
                               @RequestParam(name = "idServicio", required = false) Integer idServicio,
                               @RequestParam(name = "offset", defaultValue = "0") int offset) {
 
-        if (nuevaCita.getCliente() == null && idCliente != null) {
-            nuevaCita.setCliente(clienteRepository.findById(idCliente).orElse(null));
+        if (nuevaCita.getCliente() == null) {
+            Cliente cli = (idCliente != null) ? clienteService.buscarPorId(idCliente) : null;
+            if (cli == null) {
+                List<Cliente> clientes = clienteService.listar();
+                if (!clientes.isEmpty()) {
+                    cli = clientes.get(0);
+                } else {
+                    cli = new Cliente(null, "Cliente General", "999999999", "Hoy");
+                    cli = clienteService.guardar(cli);
+                }
+            }
+            nuevaCita.setCliente(cli);
         }
 
-        if (nuevaCita.getServicio() == null && idServicio != null) {
-            Servicio serv = servicioRepository.findById(idServicio).orElse(null);
+        if (nuevaCita.getServicio() == null) {
+            Servicio serv = (idServicio != null) ? servicioService.buscarPorId(idServicio) : null;
+            if (serv == null) {
+                List<Servicio> servicios = servicioService.listar();
+                if (!servicios.isEmpty()) {
+                    serv = servicios.get(0);
+                } else {
+                    serv = new Servicio(null, "Corte Clásico", "Corte básico", 30, 25.0);
+                    serv = servicioService.guardar(serv);
+                }
+            }
             nuevaCita.setServicio(serv);
-            if (serv != null && (nuevaCita.getPrecio() == null || nuevaCita.getPrecio() <= 0)) {
+            if (nuevaCita.getPrecio() == null || nuevaCita.getPrecio() <= 0) {
                 nuevaCita.setPrecio(serv.getPrecio());
             }
         }
@@ -175,7 +201,7 @@ public class CitaController {
         return redireccionar(offset);
     }
 
-    @PostMapping("/citas/editar")
+    @PostMapping("/editar")
     public String editarCita(@ModelAttribute Cita citaEditada,
                              @RequestParam(name = "idCliente", required = false) Integer idCliente,
                              @RequestParam(name = "idServicio", required = false) Integer idServicio,
@@ -196,13 +222,13 @@ public class CitaController {
                 }
 
                 if (idCliente != null) {
-                    existente.setCliente(clienteRepository.findById(idCliente).orElse(existente.getCliente()));
+                    existente.setCliente(clienteService.buscarPorId(idCliente));
                 } else if (citaEditada.getCliente() != null) {
                     existente.setCliente(citaEditada.getCliente());
                 }
 
                 if (idServicio != null) {
-                    Servicio serv = servicioRepository.findById(idServicio).orElse(existente.getServicio());
+                    Servicio serv = servicioService.buscarPorId(idServicio);
                     existente.setServicio(serv);
                     if (serv != null) {
                         existente.setPrecio(serv.getPrecio());
@@ -222,15 +248,23 @@ public class CitaController {
         return redireccionar(offset);
     }
 
-    @PostMapping("/citas/eliminar/{id}")
-    public String eliminarCita(@PathVariable("id") Integer id, @RequestParam(name = "offset", defaultValue = "0") int offset) {
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/eliminar/{id}")
+    public String eliminarCita(@PathVariable("id") Integer id) {
         citaService.eliminar(id);
-        return redireccionar(offset);
+        return "redirect:/citas";
     }
 
-    @PostMapping("/citas/eliminar")
-    public String eliminarCitaPost(@RequestParam("idCita") Integer idCita, @RequestParam(name = "offset", defaultValue = "0") int offset) {
-        return eliminarCita(idCita, offset);
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping({"/eliminar/{id}", "/eliminar"})
+    public String eliminarCitaPost(@PathVariable(value = "id", required = false) Integer id,
+                                   @RequestParam(value = "idCita", required = false) Integer idCita,
+                                   @RequestParam(name = "offset", defaultValue = "0") int offset) {
+        Integer targetId = (id != null) ? id : idCita;
+        if (targetId != null) {
+            citaService.eliminar(targetId);
+        }
+        return redireccionar(offset);
     }
 
     private String redireccionar(int offset) {

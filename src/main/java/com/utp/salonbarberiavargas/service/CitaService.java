@@ -30,6 +30,12 @@ public class CitaService {
         citaRepository.deleteById(id);
     }
 
+    public void eliminar(Long id) {
+        if (id != null) {
+            citaRepository.deleteById(id.intValue());
+        }
+    }
+
     public List<Cita> buscarPorFecha(String fecha) {
         return citaRepository.findByFecha(fecha);
     }

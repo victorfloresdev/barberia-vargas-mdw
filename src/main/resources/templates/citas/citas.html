@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8">
@@ -400,7 +400,7 @@
                                         th:data-estado="${cita.estadoCita}"
                                         data-bs-toggle="modal" 
                                         data-bs-target="#modalEditarCita"><i class="bi bi-pencil"></i></button>
-                                <button class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-delete-cita" 
+                                <button sec:authorize="hasRole('ADMIN')" class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-delete-cita" 
                                         th:data-id="${cita.idCita}"
                                         data-bs-toggle="modal" 
                                         data-bs-target="#modalEliminarCita"><i class="bi bi-trash"></i></button>
@@ -537,7 +537,7 @@
         </div>
     </div>
 
-    <div class="modal fade" id="modalEliminarCita" tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
+    <div sec:authorize="hasRole('ADMIN')" class="modal fade" id="modalEliminarCita" tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden text-center p-3">
                 <div class="modal-header border-0 pb-0 justify-content-end">
