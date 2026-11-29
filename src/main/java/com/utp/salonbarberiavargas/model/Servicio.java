@@ -41,8 +41,8 @@ public class Servicio {
     private Integer duracionEstimada;
 
     @NotNull(message = "El precio es obligatorio")
-    @Positive(message = "El precio debe ser mayor a 0")
-    @DecimalMin(value = "0.01", message = "El precio debe ser mayor a 0")
+    @Positive(message = "El precio debe ser mayor a cero")
+    @DecimalMin(value = "0.01", message = "El precio debe ser mayor a cero")
     private Double precio;
 
     @com.fasterxml.jackson.annotation.JsonIgnore

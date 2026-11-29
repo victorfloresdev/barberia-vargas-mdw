@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -44,6 +45,7 @@ public class ServicioRestController {
         return ResponseEntity.ok(servicio);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<?> guardar(@Valid @RequestBody Servicio servicio, BindingResult resultado) {
         if (resultado.hasErrors()) {
@@ -60,6 +62,7 @@ public class ServicioRestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(guardado);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<?> actualizar(@PathVariable Integer id, @Valid @RequestBody Servicio servicio,
             BindingResult resultado) {
@@ -82,6 +85,7 @@ public class ServicioRestController {
         return ResponseEntity.ok(actualizado);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<?> eliminar(@PathVariable Integer id) {
         Servicio servicioExistente = servicioService.buscarPorId(id);
